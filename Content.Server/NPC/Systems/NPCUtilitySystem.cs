@@ -14,6 +14,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
+using Content.Shared._NF.Whitelist;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Storage.Components;
@@ -355,7 +356,12 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                     return 1f;
                 }
 
-                return _examine.InRangeUnOccluded(owner, targetUid, radius + bufferRange, null) ? 1f : 0f;
+                // LoneStar: allow target acquisition through crates without changing existing ranged-fire checks.
+                return _examine.InRangeUnOccluded(
+                    owner,
+                    targetUid,
+                    radius + bufferRange,
+                    predicate: entity => HasComp<NFCrateComponent>(entity)) ? 1f : 0f;
             }
             case TargetIsAliveCon:
             {
